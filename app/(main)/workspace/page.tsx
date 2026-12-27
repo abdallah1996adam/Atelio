@@ -1,7 +1,5 @@
-import { auth } from "@clerk/nextjs/server";
-
-//import { WorkspaceClient } from "@/components/WorkspaceClient";
-//import { getWorkspaceUser, getWorkspaceById } from "@/actions/workspace";
+import { WorkspaceClient } from "@/components/WorkspaceClient";
+import { getWorkspaceUser, getWorkspaceById } from "@/actions/workspace";
 
 interface WorkspacePageProps {
   searchParams: Promise<{ prompt?: string; id?: string }>;
@@ -10,8 +8,22 @@ interface WorkspacePageProps {
 export default async function WorkspacePage({
   searchParams,
 }: WorkspacePageProps) {
-  await auth.protect();
-
   const { prompt, id } = await searchParams;
-  return <div> workspace</div>;
+
+  const user = await getWorkspaceUser();
+
+  let workspace = null;
+  if (id) {
+    workspace = await getWorkspaceById(id, user.id);
+  }
+
+  return (
+    <WorkspaceClient
+      initialPrompt={prompt ?? null}
+      workspace={workspace}
+      userCredits={user.credits}
+      userId={user.id}
+      userPlan={user.plan}
+    />
+  );
 }
