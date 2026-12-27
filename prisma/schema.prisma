@@ -1,0 +1,38 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+namespace public {
+  model User {
+    id        String   @id @onCreate(cuid(2))
+    clerkId   String   @unique
+    name      String
+    email     String   @unique
+    imageUrl  String   @default("")
+    credits   Int      @default(10)
+    plan      String   @default("free")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+    workspaces Workspace[]
+
+    @@rls
+  }
+
+  model Workspace {
+    id        String   @id @onCreate(cuid(2))
+    title     String?
+    userId    String
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    messages  Json     @default(json`[]`)
+    fileData  Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+    @@index([userId])
+    @@rls
+  }
+}

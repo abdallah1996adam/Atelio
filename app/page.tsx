@@ -4,13 +4,12 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, SignInButton } from "@clerk/nextjs";
 import { CheckoutButton } from "@clerk/nextjs/experimental";
-import { ArrowRight, Zap, ChevronRight, Check } from "lucide-react";
+import { ArrowRight, Zap, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { HoleBackground } from "@/components/animate-ui/backgrounds/hole";
 import { Badge } from "@/components/ui/badge";
 import { FEATURES, PLACEHOLDERS, STEPS, SUGGESTIONS } from "@/lib/data";
-import { PRICING_PLANS } from "@/lib/constants";
 import {
   BlueTitle,
   GrayTitle,
@@ -18,12 +17,26 @@ import {
   SectionLabel,
 } from "@/components/reusables";
 
+type PricingPlan = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  isDefault: boolean;
+  isRecurring: boolean;
+  monthlyAmount: number;
+  currency: string;
+  features: string[];
+};
+
 export default function LandingPage() {
   const { isSignedIn, has } = useAuth();
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [prompt, setPrompt] = useState("");
+  const [pricingPlans, setPricingPlans] = useState<PricingPlan[]>([]);
+  const [pricingError, setPricingError] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -41,6 +54,26 @@ export default function LandingPage() {
     el.style.height = "auto";
     el.style.height = Math.min(el.scrollHeight, 200) + "px";
   }, [prompt]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/pricing")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Pricing request failed");
+        return response.json() as Promise<{ plans: PricingPlan[] }>;
+      })
+      .then(({ plans }) => {
+        if (!cancelled) setPricingPlans(plans);
+      })
+      .catch(() => {
+        if (!cancelled) setPricingError(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = () => {
     if (!prompt.trim() || !isSignedIn) return;
@@ -344,179 +377,147 @@ export default function LandingPage() {
         </div>
 
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-3">
-          {PRICING_PLANS.map((plan) => {
-            const planOrder: Record<string, number> = {
-              free: 0,
-              starter: 1,
-              pro: 2,
-            };
-            const activePlanKey = isSignedIn
-              ? has?.({ plan: "pro" })
-                ? "pro"
-                : has?.({ plan: "starter" })
-                  ? "starter"
-                  : "free"
-              : null;
-
-            const isActive = isSignedIn && activePlanKey === plan.key;
-            const isDowngrade =
-              isSignedIn &&
-              activePlanKey !== null &&
-              !isActive &&
-              planOrder[plan.key] < planOrder[activePlanKey];
-
-            return (
+          {pricingError ? (
+            <p className="col-span-full text-center text-sm text-white/40">
+              Pricing plans are temporarily unavailable.
+            </p>
+          ) : pricingPlans.length === 0 ? (
+            [0, 1, 2].map((item) => (
               <div
-                key={plan.key}
-                className={cn(
-                  "relative flex flex-col rounded-2xl border p-7 transition-colors",
-                  plan.featured
-                    ? "border-blue-500/25 bg-blue-500/4"
-                    : "border-white/8 bg-[#0f0f0f]",
-                )}
-              >
-                {/* Most popular pill */}
-                {plan.featured && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="rounded-full border border-blue-500/20 bg-[#0a0a0a] px-3 py-1 text-[11px] font-medium text-blue-400">
-                      Most popular
-                    </span>
-                  </div>
-                )}
+                key={item}
+                className="h-96 animate-pulse rounded-2xl border border-white/8 bg-[#0f0f0f]"
+              />
+            ))
+          ) : (
+            pricingPlans.map((plan) => {
+              const featured = plan.slug.includes("starter");
+              const isActive =
+                isSignedIn &&
+                (plan.isDefault
+                  ? !has?.({ plan: "starter" }) && !has?.({ plan: "pro" })
+                  : has?.({ plan: plan.slug.replace(/_user$/, "") }));
 
-                {/* Plan name + active badge */}
-                <div className="mb-1 flex items-center gap-2">
-                  <p className="text-sm font-semibold text-white/90">
-                    {plan.label}
-                  </p>
-                  {isActive && (
-                    <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
-                      Active
-                    </span>
+              return (
+                <div
+                  key={plan.id}
+                  className={cn(
+                    "relative flex flex-col rounded-2xl border p-7 transition-colors",
+                    featured
+                      ? "border-blue-500/25 bg-blue-500/4"
+                      : "border-white/8 bg-[#0f0f0f]",
                   )}
-                </div>
-
-                {/* Description */}
-                <p className="mb-6 text-xs leading-relaxed text-white/35">
-                  {plan.description}
-                </p>
-
-                {/* Price */}
-                <div className="mb-1 flex items-baseline gap-1">
-                  <span className="font-serif text-4xl">
-                    {plan.price === 0 ? (
-                      <GrayTitle>$0</GrayTitle>
-                    ) : (
-                      <BlueTitle>${plan.price}</BlueTitle>
-                    )}
-                  </span>
-                  {plan.price > 0 && (
-                    <span className="text-sm text-white/30">/mo</span>
-                  )}
-                </div>
-                <p className="mb-6 text-xs text-white/25">
-                  {plan.price === 0 ? "Always free" : "Only billed monthly"}
-                </p>
-
-                {/* Feature list */}
-                <div className="mb-8 space-y-3 border-t border-white/6 pt-6">
-                  {plan.features.map((f) => (
-                    <div key={f} className="flex items-center gap-2.5">
-                      <div
-                        className={cn(
-                          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
-                          plan.featured ? "bg-blue-500/15" : "bg-white/8",
-                        )}
-                      >
-                        <Check
-                          className={cn(
-                            "h-2.5 w-2.5",
-                            plan.featured ? "text-blue-400" : "text-white/50",
-                          )}
-                        />
-                      </div>
-                      <span className="text-xs text-white/55">{f}</span>
+                >
+                  {featured && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <span className="rounded-full border border-blue-500/20 bg-[#0a0a0a] px-3 py-1 text-[11px] font-medium text-blue-400">
+                        Most popular
+                      </span>
                     </div>
-                  ))}
-                </div>
+                  )}
 
-                {/* CTA button */}
-                <div className="mt-auto">
-                  {isActive ? (
-                    <Button
-                      disabled
-                      className="w-full rounded-full text-sm font-semibold opacity-50 cursor-not-allowed border border-white/10 bg-transparent text-white/60"
-                      variant="ghost"
-                    >
-                      ✓ Current plan
-                    </Button>
-                  ) : plan.price === 0 ? (
-                    isSignedIn ? (
+                  <p className="mb-1 text-sm font-semibold text-white/90">
+                    {plan.name}
+                  </p>
+                  {plan.description && (
+                    <p className="mb-6 text-xs leading-relaxed text-white/35">
+                      {plan.description}
+                    </p>
+                  )}
+
+                  <div className="mb-1 flex items-baseline gap-1">
+                    <span className="font-serif text-4xl">
+                      {plan.monthlyAmount === 0 ? (
+                        <GrayTitle>${plan.monthlyAmount}</GrayTitle>
+                      ) : (
+                        <BlueTitle>${plan.monthlyAmount}</BlueTitle>
+                      )}
+                    </span>
+                    {plan.monthlyAmount > 0 && (
+                      <span className="text-sm text-white/30">/mo</span>
+                    )}
+                  </div>
+
+                  <div className="mb-8 space-y-3 border-t border-white/6 pt-6">
+                    {plan.features.map((feature) => (
+                      <div key={feature} className="flex items-center gap-2.5">
+                        <span className="text-xs text-white/55">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto">
+                    {isActive ? (
                       <Button
                         disabled
-                        className="w-full rounded-full text-sm font-semibold opacity-50 cursor-not-allowed border border-white/10 bg-transparent text-white/60"
+                        className="w-full cursor-not-allowed rounded-full border border-white/10 bg-transparent text-sm font-semibold text-white/60 opacity-50"
                         variant="ghost"
                       >
-                        Default plan
+                        ✓ Current plan
                       </Button>
+                    ) : plan.isDefault ? (
+                      isSignedIn ? (
+                        <Button
+                          disabled
+                          className="w-full cursor-not-allowed rounded-full border border-white/10 bg-transparent text-sm font-semibold text-white/60 opacity-50"
+                          variant="ghost"
+                        >
+                          Default plan
+                        </Button>
+                      ) : (
+                        <SignInButton mode="modal">
+                          <Button
+                            className="w-full rounded-full border border-white/10 bg-transparent text-sm font-semibold text-white/60 hover:bg-white/6 hover:text-white/90"
+                            variant="ghost"
+                          >
+                            Get started free
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </SignInButton>
+                      )
+                    ) : isSignedIn ? (
+                      <CheckoutButton
+                        planId={plan.id}
+                        planPeriod="month"
+                        checkoutProps={{
+                          appearance: {
+                            elements: { drawerRoot: { zIndex: 2000 } },
+                          },
+                        }}
+                      >
+                        <Button
+                          className={cn(
+                            "w-full rounded-full text-sm font-semibold transition-all",
+                            featured
+                              ? "bg-blue-500 text-white hover:bg-blue-400 active:scale-95"
+                              : "border border-white/10 bg-transparent text-white/60 hover:bg-white/6 hover:text-white/90",
+                          )}
+                          variant="ghost"
+                        >
+                          Get started
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      </CheckoutButton>
                     ) : (
                       <SignInButton mode="modal">
                         <Button
-                          className="w-full rounded-full text-sm font-semibold border border-white/10 bg-transparent text-white/60 hover:bg-white/6 hover:text-white/90"
+                          className={cn(
+                            "w-full rounded-full text-sm font-semibold transition-all",
+                            featured
+                              ? "bg-blue-500 text-white hover:bg-blue-400 active:scale-95"
+                              : "border border-white/10 bg-transparent text-white/60 hover:bg-white/6 hover:text-white/90",
+                          )}
                           variant="ghost"
                         >
-                          Get started free
+                          Get started
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Button>
                       </SignInButton>
-                    )
-                  ) : isSignedIn ? (
-                    <CheckoutButton
-                      planId={plan.planId}
-                      planPeriod="month"
-                      checkoutProps={{
-                        appearance: {
-                          elements: {
-                            drawerRoot: {
-                              zIndex: 2000,
-                            },
-                          },
-                        },
-                      }}
-                    >
-                      <Button
-                        className={cn(
-                          "w-full rounded-full text-sm font-semibold transition-all",
-                          plan.featured
-                            ? "bg-blue-500 text-white hover:bg-blue-400 active:scale-95"
-                            : "border border-white/10 bg-transparent text-white/60 hover:bg-white/6 hover:text-white/90",
-                        )}
-                        variant="ghost"
-                      >
-                        {isDowngrade ? "Downgrade" : "Get started"}
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </CheckoutButton>
-                  ) : (
-                    <SignInButton mode="modal">
-                      <Button
-                        className={cn(
-                          "w-full rounded-full text-sm font-semibold transition-all",
-                          plan.featured
-                            ? "bg-blue-500 text-white hover:bg-blue-400 active:scale-95"
-                            : "border border-white/10 bg-transparent text-white/60 hover:bg-white/6 hover:text-white/90",
-                        )}
-                        variant="ghost"
-                      >
-                        Get started
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </SignInButton>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </section>
 

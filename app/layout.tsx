@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono, Inter, Lora, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -42,14 +43,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <ClerkProvider>
       <html lang="fr" suppressHydrationWarning>
-        <body className={`${lora.variable} ${dmSans.variable} font-sans`}>
+        <body
+          suppressHydrationWarning
+          className={`${lora.variable} ${dmSans.variable} font-sans`}
+        >
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
             enableSystem
             disableTransitionOnChange
           >
-            <Header />
+            <Suspense fallback={<div className="h-16 border-b border-white/6 bg-[#0a0a0a]" />}>
+              <Header />
+            </Suspense>
             <main>{children}</main>
           </ThemeProvider>
         </body>
