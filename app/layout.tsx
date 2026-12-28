@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Inter, Lora, DM_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Lora, DM_Sans } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import Header from "@/components/Header";
 import { ClerkProvider } from "@clerk/nextjs";
+import { Toaster } from "sonner";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const lora = Lora({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-serif",
 });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-sans",
 });
 
@@ -32,20 +31,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Atelio - App builder",
-  description: "",
+  title: "Atelio — Build apps from a single prompt",
+  description:
+    "Describe what you want to build, attach a screenshot or mockup, and Atelio writes production-ready React code with a live preview.",
   icons: {
-    icon: "/public/logo-short.jpeg",
+    icon: "/icon.svg",
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <ClerkProvider>
-      <html lang="fr" suppressHydrationWarning>
+    <ClerkProvider
+      signInFallbackRedirectUrl="/chat"
+      signUpFallbackRedirectUrl="/chat"
+      afterSignOutUrl="/"
+    >
+      <html lang="en" suppressHydrationWarning>
         <body
           suppressHydrationWarning
-          className={`${lora.variable} ${dmSans.variable} font-sans`}
+          className={`${lora.variable} ${dmSans.variable} ${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
         >
           <ThemeProvider
             attribute="class"
@@ -53,10 +57,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             enableSystem
             disableTransitionOnChange
           >
-            <Suspense fallback={<div className="h-16 border-b border-white/6 bg-[#0a0a0a]" />}>
+            <Suspense
+              fallback={
+                <div className="h-16 border-b border-white/6 bg-[#07070a]" />
+              }
+            >
               <Header />
             </Suspense>
             <main>{children}</main>
+            <Toaster richColors theme="dark" />
           </ThemeProvider>
         </body>
       </html>

@@ -121,10 +121,254 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(200%);
+  }
+}
+/* ──────────────────────────────────────────────────────────────────────────── */
+/*  Atelio design layer                                                        */
+/*  Dark "studio" canvas: deep neutral base, azure light, fine grid hatching.  */
+/* ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --atelio-bg: #07070a;
+  --atelio-panel: #0c0d12;
+  --atelio-panel-soft: #111219;
+  --atelio-border: rgba(255, 255, 255, 0.08);
+  --atelio-azure: #3b82f6;
+  --atelio-sky: #7dd3fc;
+}
+
+.atelio-page {
+  background-color: var(--atelio-bg);
+  color: #fff;
+}
+
+.atelio-canvas {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      60rem 32rem at 50% -8rem,
+      rgba(59, 130, 246, 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 24rem at 85% 8rem,
+      rgba(125, 211, 252, 0.08),
+      transparent 70%
+    ),
+    var(--atelio-bg);
+}
+
+/* Faint blueprint grid that fades out downward. */
+.atelio-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(
+    65rem 40rem at 50% 0,
+    rgba(0, 0, 0, 0.9),
+    transparent 78%
+  );
+  -webkit-mask-image: radial-gradient(
+    65rem 40rem at 50% 0,
+    rgba(0, 0, 0, 0.9),
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.atelio-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055),
+    rgba(255, 255, 255, 0.02)
+  );
+  border: 1px solid var(--atelio-border);
+  backdrop-filter: blur(14px);
+}
+
+.atelio-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.03),
+    rgba(255, 255, 255, 0.008)
+  );
+  border: 1px solid var(--atelio-border);
+}
+
+.atelio-text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    #e0f2fe 0%,
+    #7dd3fc 32%,
+    #60a5fa 62%,
+    #3b82f6 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.atelio-ring-glow {
+  box-shadow:
+    0 0 0 1px rgba(125, 211, 252, 0.18),
+    0 18px 60px -12px rgba(59, 130, 246, 0.35);
+}
+
+.atelio-hairline {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  height: 1px;
+}
+
+@keyframes atelio-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atelio-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes atelio-pulse-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.atelio-fade-up {
+  animation: atelio-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atelio-drift {
+  animation: atelio-drift 9s ease-in-out infinite;
+}
+
+/* Slim, dark scrollbars for code and chat panes. */
+.atelio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+.atelio-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.atelio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.atelio-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Sandpack fits the workspace chrome instead of fighting it. */
+.sp-wrapper {
+  height: 100%;
+  background: transparent !important;
+}
+
+.sp-layout {
+  background: transparent !important;
+  border: none !important;
+}
+
+.sp-preview {
+  background: #0c0d12 !important;
+}
+
+.sp-preview-iframe {
+  background: #ffffff;
+}
+
+.sp-code-editor,
+.sp-file-explorer {
+  background: transparent !important;
+}
+
+.sp-file-explorer {
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+/* Page-level dark scrollbar so the light native bar doesn't cut the canvas. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) #07070a;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #07070a;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  border: 2px solid #07070a;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
 }

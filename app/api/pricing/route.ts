@@ -2,8 +2,10 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { connection, NextResponse } from "next/server";
 
 export async function GET() {
+  // Let Next.js's prerender bail-out propagate instead of catching it below.
+  await connection();
+
   try {
-    await connection();
     const client = await clerkClient();
     const result = await client.billing.getPlanList({
       payerType: "user",

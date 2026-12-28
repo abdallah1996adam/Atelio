@@ -13,7 +13,7 @@ export const FEATURES = [
   {
     icon: Zap,
     label: "Instant generation",
-    desc: "Describe your app in plain English. Gemini 3.5 Flash returns production-ready React + Tailwind code in seconds.",
+    desc: "Describe your app in plain English. AI returns production-ready React + Tailwind code in seconds.",
   },
   {
     icon: Eye,
@@ -23,7 +23,7 @@ export const FEATURES = [
   {
     icon: Code2,
     label: "Full source code",
-    desc: "Browse every generated file. Edit directly in the built-in editor and watch the preview update in real time.",
+    desc: "Browse every generated file, edit it in the built-in editor and watch the preview recompile live as you type.",
   },
   {
     icon: Package,
@@ -38,7 +38,7 @@ export const FEATURES = [
   {
     icon: ImageIcon,
     label: "Image-aware prompts",
-    desc: "Attach screenshots or mockups to your prompt. The AI reads them and generates code that matches your design.",
+    desc: "Attach a screenshot or mockup — paste, drop or upload. AI reads it and generates code that matches your design.",
   },
 ];
 
@@ -51,17 +51,17 @@ export const STEPS = [
   {
     number: "02",
     label: "AI generates code",
-    desc: "Gemini writes React + Tailwind components, picks dependencies, and structures your files.",
+    desc: "AI writes React + Tailwind components, picks dependencies, and structures your files.",
   },
   {
     number: "03",
-    label: "Preview & refine",
-    desc: "See your app live instantly. Keep chatting to iterate — AI remembers the full conversation.",
+    label: "Preview, edit & refine",
+    desc: "See your app live in split view. Edit files by hand or keep chatting — AI remembers the full conversation.",
   },
   {
     number: "04",
-    label: "Export and deploy",
-    desc: "Open in CodeSandbox, copy the source, and deploy to a live URL.",
+    label: "Export and ship",
+    desc: "Download a ready-to-run ZIP or export the whole workspace, then deploy it anywhere.",
   },
 ];
 

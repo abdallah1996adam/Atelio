@@ -1,5 +1,5 @@
 import arcjet, { detectBot, shield } from "@arcjet/next";
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 // ─── Global Arcjet client ─────────────────────────────────────────────────────
@@ -18,10 +18,22 @@ const aj = arcjet({
   ],
 });
 
-export default clerkMiddleware(async (_auth, req) => {
+// Signed-in-only areas. `/chat` is the post-sign-in composer; `/workspace` and
+// `/projects` additionally verify ownership inside their server actions.
+const isProtectedRoute = createRouteMatcher([
+  "/chat(.*)",
+  "/workspace(.*)",
+  "/projects(.*)",
+]);
+
+export default clerkMiddleware(async (auth, req) => {
   const decision = await aj.protect(req);
   if (decision.isDenied()) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  if (isProtectedRoute(req)) {
+    await auth.protect();
   }
 
   return NextResponse.next();

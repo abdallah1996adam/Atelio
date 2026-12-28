@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="atelio-bg" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#05070C"/>
+    </linearGradient>
+    <linearGradient id="atelio-stroke" x1="18" y1="46" x2="46" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="0.5" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="atelio-orbit" x1="6" y1="20" x2="58" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.15"/>
+      <stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0.15"/>
+    </linearGradient>
+    <clipPath id="atelio-clip">
+      <rect x="4" y="4" width="56" height="56" rx="17"/>
+    </clipPath>
+  </defs>
+
+  <rect x="4" y="4" width="56" height="56" rx="17" fill="url(#atelio-bg)"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="16.5" stroke="#ffffff" stroke-opacity="0.10"/>
+
+  <g clip-path="url(#atelio-clip)">
+    <ellipse cx="32" cy="31" rx="27" ry="9" transform="rotate(-24 32 31)" stroke="url(#atelio-orbit)" stroke-width="1.6"/>
+    <rect x="4" y="4" width="56" height="56" fill="#ffffff" fill-opacity="0.02"/>
+  </g>
+
+  <path d="M19 47.5 L32 16.5 L45 47.5" stroke="url(#atelio-stroke)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.6 38 H38.4" stroke="#E5E7EB" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="16.5" r="2.6" fill="#BAE6FD"/>
+</svg>
